@@ -32,10 +32,10 @@ A modern, high-performance, and responsive portfolio website designed for tech r
 
 ## 🛠️ Technologies Used
 
-* **Frontend**: HTML5, Modern CSS3, JavaScript (ES6+), React.js, Next.js, Tailwind CSS
-* **Backend & Database**: Node.js, Express.js, MongoDB, RESTful APIs
+* **Frontend**: HTML5, Modern CSS3, JavaScript (ES6+), TypeScript, React.js, Next.js, Tailwind CSS
+* **Backend & Database**: Node.js, Express.js, MongoDB, SQL, RESTful APIs
 * **Programming**: Java (Data Structures & Algorithms)
-* **Cloud & DevOps**: AWS, Render, Docker, Vercel, Git, GitHub
+* **Cloud & DevOps**: AWS, Render, Docker, Vercel, Git, GitHub, Linux
 
 ## 📂 Project Structure
 

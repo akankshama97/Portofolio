@@ -1311,6 +1311,7 @@ h1, h2, h3, h4, h5, h6 {
 /* Single accent icon colors */
 .color-react { color: var(--accent); }
 .color-next { color: var(--text-primary); }
+.color-ts { color: var(--accent); }
 .color-js { color: var(--accent); }
 .color-tailwind { color: var(--accent); }
 .color-html { color: var(--accent); }
@@ -1319,6 +1320,7 @@ h1, h2, h3, h4, h5, h6 {
 .color-node { color: var(--accent); }
 .color-express { color: var(--text-primary); }
 .color-mongo { color: var(--accent); }
+.color-sql { color: var(--accent); }
 .color-api { color: var(--accent); }
 .color-jwt { color: var(--accent); }
 .color-java { color: var(--accent); }
@@ -1328,6 +1330,7 @@ h1, h2, h3, h4, h5, h6 {
 .color-problem { color: var(--accent); }
 .color-git { color: var(--accent); }
 .color-github { color: var(--text-primary); }
+.color-linux { color: var(--text-primary); }
 .color-docker { color: var(--accent); }
 .color-vercel { color: var(--text-primary); }
 .color-postman { color: var(--accent); }
