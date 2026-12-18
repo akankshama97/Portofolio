@@ -106,6 +106,18 @@ body {
     overflow: hidden;
 }
 
+.ambient-grid {
+    position: absolute;
+    inset: -32px;
+    background-image: radial-gradient(rgba(30, 58, 138, 0.085) 1.1px, transparent 1.1px);
+    background-size: 28px 28px;
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, rgba(0, 0, 0, 0.85) 20%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, rgba(0, 0, 0, 0.85) 20%, transparent 100%);
+    animation: driftGrid 32s linear infinite;
+    will-change: transform;
+    z-index: 0;
+}
+
 #interactive-canvas {
     position: absolute;
     top: 0;
@@ -116,64 +128,87 @@ body {
     z-index: 1;
 }
 
-/* Atmospheric Ambient Blobs - Soft Peach Gradient Blobs */
+/* Atmospheric Ambient Blobs - Soft Peach & Subtle Navy Aurora Blobs */
 .ambient-blob {
     position: absolute;
-    border-radius: 50%;
-    filter: blur(80px);
-    opacity: 0.65;
+    border-radius: 48% 52% 55% 45% / 45% 48% 52% 55%;
+    filter: blur(75px);
+    opacity: 0.72;
     pointer-events: none;
+    will-change: transform, border-radius;
     z-index: 0;
 }
 
 .blob-1 {
-    top: -12%;
-    left: -8%;
-    width: 580px;
-    height: 580px;
-    background: radial-gradient(circle, rgba(254, 215, 170, 0.75) 0%, rgba(253, 186, 116, 0.35) 60%, transparent 80%);
-    animation: driftBlob1 24s ease-in-out infinite alternate;
+    top: -14%;
+    left: -10%;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(251, 146, 60, 0.34) 0%, rgba(253, 186, 116, 0.42) 48%, transparent 78%);
+    animation: driftBlob1 20s ease-in-out infinite alternate;
 }
 
 .blob-2 {
-    top: 35%;
-    right: -10%;
-    width: 640px;
-    height: 640px;
-    background: radial-gradient(circle, rgba(253, 186, 116, 0.6) 0%, rgba(254, 215, 170, 0.3) 65%, transparent 80%);
-    animation: driftBlob2 28s ease-in-out infinite alternate;
+    top: 30%;
+    right: -12%;
+    width: 660px;
+    height: 660px;
+    background: radial-gradient(circle, rgba(253, 186, 116, 0.58) 0%, rgba(254, 215, 170, 0.32) 55%, transparent 78%);
+    animation: driftBlob2 24s ease-in-out infinite alternate;
 }
 
 .blob-3 {
-    bottom: 0%;
-    left: 10%;
-    width: 520px;
-    height: 520px;
-    background: radial-gradient(circle, rgba(255, 237, 213, 0.8) 0%, rgba(254, 215, 170, 0.4) 60%, transparent 80%);
-    animation: driftBlob3 22s ease-in-out infinite alternate;
+    bottom: -6%;
+    left: 8%;
+    width: 560px;
+    height: 560px;
+    background: radial-gradient(circle, rgba(254, 215, 170, 0.75) 0%, rgba(251, 146, 60, 0.24) 52%, transparent 78%);
+    animation: driftBlob3 18s ease-in-out infinite alternate;
 }
 
 .blob-4 {
-    top: 10%;
-    left: 45%;
-    width: 440px;
-    height: 440px;
-    background: radial-gradient(circle, rgba(254, 205, 165, 0.45) 0%, rgba(254, 215, 170, 0.2) 65%, transparent 80%);
+    top: 12%;
+    left: 42%;
+    width: 480px;
+    height: 480px;
+    background: radial-gradient(circle, rgba(30, 58, 138, 0.11) 0%, rgba(253, 186, 116, 0.22) 52%, transparent 78%);
+    animation: driftBlob4 22s ease-in-out infinite alternate;
+}
+
+@keyframes driftGrid {
+    0% { transform: translate3d(0, 0, 0); }
+    100% { transform: translate3d(28px, 28px, 0); }
 }
 
 @keyframes driftBlob1 {
-    0% { transform: translate(0, 0) scale(1); }
-    100% { transform: translate(50px, 40px) scale(1.08); }
+    0% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+    50% { transform: translate3d(65px, 35px, 0) scale(1.08) rotate(8deg); }
+    100% { transform: translate3d(35px, 70px, 0) scale(1.04) rotate(-6deg); }
 }
 
 @keyframes driftBlob2 {
-    0% { transform: translate(0, 0) scale(1); }
-    100% { transform: translate(-45px, -50px) scale(1.05); }
+    0% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+    50% { transform: translate3d(-55px, -30px, 0) scale(1.07) rotate(-8deg); }
+    100% { transform: translate3d(-35px, -65px, 0) scale(0.98) rotate(6deg); }
 }
 
 @keyframes driftBlob3 {
-    0% { transform: translate(0, 0) scale(1); }
-    100% { transform: translate(40px, -35px) scale(1.1); }
+    0% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+    50% { transform: translate3d(45px, -45px, 0) scale(1.1) rotate(10deg); }
+    100% { transform: translate3d(-20px, -25px, 0) scale(1.03) rotate(-5deg); }
+}
+
+@keyframes driftBlob4 {
+    0% { transform: translate3d(0, 0, 0) scale(1); }
+    50% { transform: translate3d(-45px, 35px, 0) scale(1.12); }
+    100% { transform: translate3d(40px, -30px, 0) scale(0.96); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ambient-grid,
+    .ambient-blob {
+        animation: none !important;
+    }
 }
 
 /* Scroll Progress Bar */

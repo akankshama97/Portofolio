@@ -246,25 +246,43 @@ document.addEventListener('DOMContentLoaded', () => {
     const canvas = document.getElementById('interactive-canvas');
     if (canvas) {
         const ctx = canvas.getContext('2d');
-        let width = (canvas.width = window.innerWidth);
-        let height = (canvas.height = window.innerHeight);
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        const isMobile = window.innerWidth < 768;
-        const particleCount = isMobile ? 22 : 48;
-        const maxDistance = isMobile ? 85 : 125;
-        const mouseRadius = isMobile ? 90 : 150;
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+        let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-        const particles = [];
-        const colors = [
-            'rgba(30, 58, 138, ',     // Dark Navy #1E3A8A
-            'rgba(253, 186, 116, ',   // Soft Peach #FDBA74
-            'rgba(251, 146, 60, ',    // Warm Amber Peach #FB923C
-            'rgba(30, 58, 138, '      // Dark Navy #1E3A8A
+        function resizeCanvas() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.floor(width * dpr);
+            canvas.height = Math.floor(height * dpr);
+            canvas.style.width = `${width}px`;
+            canvas.style.height = `${height}px`;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        resizeCanvas();
+
+        const isMobile = width < 768;
+        const particleCount = isMobile ? 28 : 64;
+        const maxDistance = isMobile ? 95 : 145;
+        const mouseRadius = isMobile ? 105 : 175;
+
+        const palette = [
+            { rgb: '30, 58, 138', halo: true },     // Dark Navy #1E3A8A
+            { rgb: '37, 99, 235', halo: false },    // Soft Royal Blue #2563EB
+            { rgb: '251, 146, 60', halo: true },    // Warm Peach #FB923C
+            { rgb: '245, 158, 11', halo: false },   // Warm Amber #F59E0B
+            { rgb: '30, 58, 138', halo: false }     // Dark Navy #1E3A8A
         ];
 
         const mouse = {
-            x: -1000,
-            y: -1000,
+            x: width * 0.5,
+            y: height * 0.35,
+            smoothX: width * 0.5,
+            smoothY: height * 0.35,
             isActive: false
         };
 
@@ -275,104 +293,176 @@ document.addEventListener('DOMContentLoaded', () => {
 
             reset(initial = false) {
                 this.x = Math.random() * width;
-                this.y = initial ? Math.random() * height : height + 10;
-                this.radius = Math.random() * 2 + 1.2;
-                this.vx = (Math.random() - 0.5) * 0.45;
-                this.vy = -Math.random() * 0.55 - 0.25; // Slow upward drift
-                this.baseColor = colors[Math.floor(Math.random() * colors.length)];
-                this.alpha = Math.random() * 0.38 + 0.22;
+                this.y = initial ? Math.random() * height : height + 16;
+                this.depth = Math.random() * 0.7 + 0.45; // Parallax depth factor
+                this.baseRadius = (Math.random() * 1.9 + 1.1) * this.depth;
+                this.vx = (Math.random() - 0.5) * 0.35 * this.depth;
+                this.vy = (-Math.random() * 0.38 - 0.14) * this.depth;
+                this.pushVx = 0;
+                this.pushVy = 0;
+                this.phase = Math.random() * Math.PI * 2;
+                this.pulseSpeed = Math.random() * 0.0018 + 0.001;
+                this.swayAmp = Math.random() * 0.22 + 0.06;
+                this.baseAlpha = (Math.random() * 0.32 + 0.22) * this.depth;
+
+                const tone = palette[Math.floor(Math.random() * palette.length)];
+                this.rgb = tone.rgb;
+                this.hasHalo = tone.halo && this.depth > 0.75;
             }
 
-            update() {
-                this.x += this.vx;
-                this.y += this.vy;
+            update(time, dtScale) {
+                // Smooth organic sway + upward drift
+                const sway = Math.sin(time * 0.0008 + this.phase) * this.swayAmp;
+                this.x += (this.vx + sway + this.pushVx) * dtScale;
+                this.y += (this.vy + this.pushVy) * dtScale;
 
-                // Mouse interaction (gentle repulsion / attraction)
+                // Dampen cursor impulse smoothly
+                this.pushVx *= 0.92;
+                this.pushVy *= 0.92;
+
+                // Smooth mouse repulsion with gentle spring feel
                 if (mouse.isActive) {
-                    const dx = mouse.x - this.x;
-                    const dy = mouse.y - this.y;
+                    const dx = mouse.smoothX - this.x;
+                    const dy = mouse.smoothY - this.y;
                     const dist = Math.hypot(dx, dy);
 
-                    if (dist < mouseRadius) {
-                        const force = (1 - dist / mouseRadius) * 1.4;
-                        this.x -= (dx / dist) * force;
-                        this.y -= (dy / dist) * force;
+                    if (dist > 1 && dist < mouseRadius) {
+                        const strength = (1 - dist / mouseRadius) * 0.32 * this.depth;
+                        this.pushVx -= (dx / dist) * strength;
+                        this.pushVy -= (dy / dist) * strength;
                     }
                 }
 
-                // Wrap or reset
-                if (this.y < -10) this.reset();
-                if (this.x < -10) this.x = width + 10;
-                if (this.x > width + 10) this.x = -10;
+                // Wrap / reset smoothly at viewport edges
+                if (this.y < -18) this.reset(false);
+                if (this.x < -18) this.x = width + 18;
+                if (this.x > width + 18) this.x = -18;
             }
 
-            draw() {
+            draw(time) {
+                const pulse = 0.5 + 0.5 * Math.sin(time * this.pulseSpeed + this.phase);
+                const radius = this.baseRadius * (0.88 + pulse * 0.32);
+                const alpha = Math.min(0.8, this.baseAlpha * (0.72 + pulse * 0.45));
+
+                if (this.hasHalo) {
+                    const haloRadius = radius * 3.8;
+                    const grad = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, haloRadius);
+                    grad.addColorStop(0, `rgba(${this.rgb}, ${alpha * 0.38})`);
+                    grad.addColorStop(1, `rgba(${this.rgb}, 0)`);
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, haloRadius, 0, Math.PI * 2);
+                    ctx.fillStyle = grad;
+                    ctx.fill();
+                }
+
                 ctx.beginPath();
-                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-                ctx.fillStyle = this.baseColor + this.alpha + ')';
+                ctx.arc(this.x, this.y, radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(${this.rgb}, ${alpha})`;
                 ctx.fill();
             }
         }
 
-        for (let i = 0; i < particleCount; i++) {
-            particles.push(new Particle());
+        const particles = Array.from({ length: particleCount }, () => new Particle());
+
+        function drawCursorAura() {
+            if (!mouse.isActive) return;
+            const auraRadius = isMobile ? 140 : 230;
+            const aura = ctx.createRadialGradient(
+                mouse.smoothX,
+                mouse.smoothY,
+                0,
+                mouse.smoothX,
+                mouse.smoothY,
+                auraRadius
+            );
+            aura.addColorStop(0, 'rgba(251, 146, 60, 0.12)');
+            aura.addColorStop(0.45, 'rgba(30, 58, 138, 0.05)');
+            aura.addColorStop(1, 'rgba(30, 58, 138, 0)');
+            ctx.beginPath();
+            ctx.arc(mouse.smoothX, mouse.smoothY, auraRadius, 0, Math.PI * 2);
+            ctx.fillStyle = aura;
+            ctx.fill();
         }
 
         function drawLines() {
             for (let i = 0; i < particles.length; i++) {
+                const p1 = particles[i];
                 for (let j = i + 1; j < particles.length; j++) {
-                    const dx = particles[i].x - particles[j].x;
-                    const dy = particles[i].y - particles[j].y;
+                    const p2 = particles[j];
+                    const dx = p1.x - p2.x;
+                    const dy = p1.y - p2.y;
                     const dist = Math.hypot(dx, dy);
 
                     if (dist < maxDistance) {
-                        const lineAlpha = (1 - dist / maxDistance) * 0.16;
+                        const factor = 1 - dist / maxDistance;
+                        const lineAlpha = factor * factor * 0.22;
                         ctx.beginPath();
-                        ctx.moveTo(particles[i].x, particles[i].y);
-                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.moveTo(p1.x, p1.y);
+                        ctx.lineTo(p2.x, p2.y);
                         ctx.strokeStyle = `rgba(30, 58, 138, ${lineAlpha})`;
-                        ctx.lineWidth = 0.8;
+                        ctx.lineWidth = 0.65 + factor * 0.45;
                         ctx.stroke();
                     }
                 }
 
-                // Connect to mouse cursor
+                // Connect nearby particles smoothly to pointer
                 if (mouse.isActive) {
-                    const mdx = particles[i].x - mouse.x;
-                    const mdy = particles[i].y - mouse.y;
+                    const mdx = p1.x - mouse.smoothX;
+                    const mdy = p1.y - mouse.smoothY;
                     const mdist = Math.hypot(mdx, mdy);
                     if (mdist < mouseRadius) {
-                        const mAlpha = (1 - mdist / mouseRadius) * 0.24;
+                        const mFactor = 1 - mdist / mouseRadius;
                         ctx.beginPath();
-                        ctx.moveTo(particles[i].x, particles[i].y);
-                        ctx.lineTo(mouse.x, mouse.y);
-                        ctx.strokeStyle = `rgba(30, 58, 138, ${mAlpha})`;
-                        ctx.lineWidth = 1;
+                        ctx.moveTo(p1.x, p1.y);
+                        ctx.lineTo(mouse.smoothX, mouse.smoothY);
+                        ctx.strokeStyle = `rgba(251, 146, 60, ${mFactor * 0.28})`;
+                        ctx.lineWidth = 0.9;
                         ctx.stroke();
                     }
                 }
             }
         }
 
-        let animationFrameId;
-        function animate() {
+        let animationFrameId = null;
+        let lastTime = performance.now();
+
+        function renderFrame(now) {
+            const dt = Math.min(now - lastTime, 40);
+            lastTime = now;
+            const dtScale = dt / 16.67;
+
+            // Smooth pointer easing
+            mouse.smoothX += (mouse.x - mouse.smoothX) * Math.min(0.14 * dtScale, 1);
+            mouse.smoothY += (mouse.y - mouse.smoothY) * Math.min(0.14 * dtScale, 1);
+
             ctx.clearRect(0, 0, width, height);
+            drawCursorAura();
+
             for (let i = 0; i < particles.length; i++) {
-                particles[i].update();
-                particles[i].draw();
+                particles[i].update(now, dtScale);
             }
             drawLines();
-            animationFrameId = requestAnimationFrame(animate);
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].draw(now);
+            }
+
+            if (!prefersReducedMotion) {
+                animationFrameId = requestAnimationFrame(renderFrame);
+            }
         }
 
-        animate();
+        if (prefersReducedMotion) {
+            renderFrame(performance.now());
+        } else {
+            animationFrameId = requestAnimationFrame(renderFrame);
+        }
 
         // Track mouse / touch
         window.addEventListener('mousemove', (e) => {
             mouse.x = e.clientX;
             mouse.y = e.clientY;
             mouse.isActive = true;
-        });
+        }, { passive: true });
 
         window.addEventListener('mouseleave', () => {
             mouse.isActive = false;
@@ -395,17 +485,22 @@ document.addEventListener('DOMContentLoaded', () => {
         window.addEventListener('resize', () => {
             clearTimeout(resizeTimeout);
             resizeTimeout = setTimeout(() => {
-                width = canvas.width = window.innerWidth;
-                height = canvas.height = window.innerHeight;
+                resizeCanvas();
+                if (prefersReducedMotion) {
+                    renderFrame(performance.now());
+                }
             }, 150);
         });
 
         // Pause animation when tab is inactive to save battery
         document.addEventListener('visibilitychange', () => {
+            if (prefersReducedMotion) return;
             if (document.hidden) {
                 cancelAnimationFrame(animationFrameId);
+                animationFrameId = null;
             } else {
-                animationFrameId = requestAnimationFrame(animate);
+                lastTime = performance.now();
+                animationFrameId = requestAnimationFrame(renderFrame);
             }
         });
     }
