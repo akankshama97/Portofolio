@@ -1,6 +1,6 @@
 # Akanksha Maurya - Developer Portfolio Website
 
-🌐 **Live Website:** [https://portofoliosite-ecru.vercel.app/](https://portofoliosite-ecru.vercel.app/)
+🌐 **Live Website:** [https://akankshaportfolio.vercel.app/](https://akankshaportfolio.vercel.app/)
 
 A modern, high-performance, and responsive portfolio website designed for tech recruiters and hiring managers.
 
@@ -40,7 +40,7 @@ A modern, high-performance, and responsive portfolio website designed for tech r
 ## 📂 Project Structure
 
 ```
-portofolio-site/
+akankshaportfolio/
 ├── index.html
 ├── style.css
 ├── index.js
