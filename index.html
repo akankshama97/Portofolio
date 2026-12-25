@@ -14,10 +14,12 @@
     <!-- Google Fonts: Space Grotesk & Plus Jakarta Sans & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Font Awesome Icons (Non-blocking load) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
 
     <!-- Stylesheet -->
     <link rel="stylesheet" href="style.css">
@@ -42,7 +44,7 @@
         <nav class="navbar">
             <a href="#home" class="logo">
                 <div class="logo-avatar-wrap">
-                    <img src="profile.jpg" alt="Akanksha Maurya" class="logo-avatar">
+                    <img src="profile.jpg" alt="Akanksha Maurya" class="logo-avatar" width="38" height="38" decoding="async">
                     <span class="logo-status-dot" title="Available for roles"></span>
                 </div>
                 <span class="logo-text">Akanksha Maurya <span class="logo-tag">Portfolio</span></span>
@@ -53,6 +55,7 @@
                     <li><a href="#about" class="nav-link">About</a></li>
                     <li><a href="#skills" class="nav-link">Skills</a></li>
                     <li><a href="#projects" class="nav-link">Projects</a></li>
+                    <li><a href="#experience" class="nav-link">Experience</a></li>
                     <li><a href="#certificates" class="nav-link">Certificates</a></li>
                     <li><a href="#education" class="nav-link">Education</a></li>
                     <li><a href="#coding" class="nav-link">Profiles</a></li>
@@ -147,7 +150,7 @@
                             <!-- Profile Identity: 110px circular photo with 3px green border #1E3A8A -->
                             <div class="bento-profile-row">
                                 <div class="bento-avatar-frame">
-                                    <img src="profile.jpg" alt="Akanksha Maurya" class="bento-avatar-img">
+                                    <img src="profile.jpg" alt="Akanksha Maurya" class="bento-avatar-img" width="110" height="110" fetchpriority="high" decoding="async">
                                 </div>
                                 <div class="bento-intro">
                                     <h3 class="bento-name">Akanksha Maurya</h3>
@@ -194,7 +197,7 @@
                                     <span class="pulse-green-dot"></span>
                                     <span class="building-title">CORE FOCUS:</span>
                                 </div>
-                                <p class="building-text">Full Stack &amp; MERN &amp; JAVA DSA</p>
+                                <p class="building-text">Full Stack &amp; MERN Stack &amp; UI/UX &amp; Java DSA</p>
                             </div>
 
                             <!-- Skills Chips -->
@@ -205,6 +208,7 @@
                                 <span class="bento-pill"><i class="fa-brands fa-node-js"></i> Node.js &amp; Express</span>
                                 <span class="bento-pill"><i class="fa-solid fa-database"></i> MongoDB</span>
                                 <span class="bento-pill"><i class="fa-solid fa-table"></i> SQL</span>
+                                <span class="bento-pill"><i class="fa-solid fa-pen-nib"></i> UI/UX</span>
                                 <span class="bento-pill"><i class="fa-brands fa-java"></i> Java DSA</span>
                             </div>
                         </div>
@@ -715,6 +719,101 @@
             </div>
         </section>
 
+        <!-- Experience Section -->
+        <section id="experience" class="section experience-section">
+            <div class="container">
+                <div class="section-tag-wrapper">
+                    <span class="section-badge">Experience</span>
+                    <h2 class="section-heading">Experience &amp; Roles</h2>
+                    <p class="section-subtext">Campus leadership, community outreach, and active roles alongside engineering.</p>
+                </div>
+
+                <div class="experience-timeline">
+                    <div class="experience-card">
+                        <div class="exp-marker" aria-hidden="true">
+                            <span class="exp-dot"></span>
+                        </div>
+                        <div class="exp-content">
+                            <div class="exp-header">
+                                <div class="exp-title-group">
+                                    <div class="exp-icon"><i class="fa-solid fa-code"></i></div>
+                                    <div>
+                                        <h3 class="exp-role">Technical Team Member</h3>
+                                        <p class="exp-org">
+                                            <i class="fa-solid fa-rocket"></i>
+                                            <span>Voyager Coding Club &bull; KCC ITM</span>
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="exp-meta">
+                                    <span class="exp-badge">Core Member</span>
+                                </div>
+                            </div>
+
+                            <p class="exp-desc">
+                                Core Member of the <strong>Voyager Coding Club</strong> at KCC ITM, contributing to technical event execution and organizing hackathons with the team, including <strong>Build 4.0 With Bharat</strong> (in association with Codeverse).
+                            </p>
+
+                            <ul class="exp-highlights">
+                                <li><i class="fa-solid fa-check"></i><span>Contributed as a Tech Team Member in organizing national-level hackathon events with the club team.</span></li>
+                                <li><i class="fa-solid fa-check"></i><span>Supported technical coordination, event operations, and collaborative team execution.</span></li>
+                                <li><i class="fa-solid fa-check"></i><span>Also participated in hackathons as a Team Leader, driving ideation and development.</span></li>
+                            </ul>
+
+                            <div class="exp-tags">
+                                <span>Voyager Coding Club</span>
+                                <span>Technical Team</span>
+                                <span>Hackathon Organization</span>
+                                <span>Team Leadership</span>
+                                <span>Core Member</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="experience-card">
+                        <div class="exp-marker" aria-hidden="true">
+                            <span class="exp-dot"></span>
+                        </div>
+                        <div class="exp-content">
+                            <div class="exp-header">
+                                <div class="exp-title-group">
+                                    <div class="exp-icon"><i class="fa-solid fa-bullhorn"></i></div>
+                                    <div>
+                                        <h3 class="exp-role">Campus Crew Ambassador</h3>
+                                        <p class="exp-org">
+                                            <i class="fa-solid fa-building-columns"></i>
+                                            <span>Campus Community &amp; Student Outreach</span>
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="exp-meta">
+                                    <span class="exp-badge">Ambassador</span>
+                                </div>
+                            </div>
+
+                            <p class="exp-desc">
+                                Serving as a <strong>Campus Crew Ambassador</strong>, connecting students with opportunities, driving awareness for campus initiatives, and fostering an engaged student community.
+                            </p>
+
+                            <ul class="exp-highlights">
+                                <li><i class="fa-solid fa-check"></i><span>Promoting events, programs, and student opportunities across campus networks.</span></li>
+                                <li><i class="fa-solid fa-check"></i><span>Acting as a bridge between students and organizers for smooth outreach and coordination.</span></li>
+                                <li><i class="fa-solid fa-check"></i><span>Encouraging peer participation and building a collaborative campus community.</span></li>
+                            </ul>
+
+                            <div class="exp-tags">
+                                <span>Campus Ambassador</span>
+                                <span>Community Building</span>
+                                <span>Outreach</span>
+                                <span>Leadership</span>
+                                <span>Communication</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <!-- Certificates Section (Ordered: 1. Voyager, 2. Tech Clash, 3. IEEE) -->
         <section id="certificates" class="section certificates-section">
             <div class="container">
@@ -728,7 +827,7 @@
                     <!-- Certificate 1: Voyager Coding Club (With Real Certificate Image & Modal Zoom) -->
                     <div class="certificate-card featured-cert">
                         <div class="cert-img-wrapper" onclick="openCertModal('certificate-voyager.jpg', 'Certificate of Appreciation — Build 4.0 With Bharat (Voyager Coding Club)')">
-                            <img src="certificate-voyager.jpg" alt="Voyager Coding Club Certificate of Appreciation - Akanksha Maurya" class="cert-thumbnail">
+                            <img src="certificate-voyager.jpg" alt="Voyager Coding Club Certificate of Appreciation - Akanksha Maurya" class="cert-thumbnail" loading="lazy" decoding="async">
                             <div class="cert-img-overlay">
                                 <i class="fa-solid fa-magnifying-glass-plus"></i>
                                 <span>Click to View Full Certificate</span>
@@ -1129,6 +1228,7 @@
                     <a href="#about">About</a>
                     <a href="#skills">Skills</a>
                     <a href="#projects">Projects</a>
+                    <a href="#experience">Experience</a>
                     <a href="#certificates">Certificates</a>
                     <a href="#education">Education</a>
                     <a href="#coding">Profiles</a>
@@ -1178,6 +1278,6 @@
     <div id="toast" class="toast">Email copied to clipboard!</div>
 
     <!-- Scripts -->
-    <script src="index.js"></script>
+    <script src="index.js" defer></script>
 </body>
 </html>

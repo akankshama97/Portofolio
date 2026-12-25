@@ -49,29 +49,64 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // -------------------------------------------------------------
-    // 4. Scroll Progress Indicator & Back to Top Button
+    // 4 & 5. Scroll Progress, Back to Top & Scrollspy (rAF-throttled, passive)
     // -------------------------------------------------------------
     const scrollProgress = document.getElementById('scroll-progress');
     const backToTopBtn = document.getElementById('back-to-top');
+    const sections = Array.from(document.querySelectorAll('section[id]'));
+    const sectionNavMap = sections.map(section => ({
+        top: 0,
+        bottom: 0,
+        el: section,
+        navLink: document.querySelector(`.nav-link[href="#${section.getAttribute('id')}"]`)
+    }));
 
-    window.addEventListener('scroll', () => {
+    let cachedMaxScroll = 1;
+    let activeNavLink = null;
+    let scrollTicking = false;
+
+    function measureLayout() {
+        cachedMaxScroll = Math.max(1, document.documentElement.scrollHeight - document.documentElement.clientHeight);
+        for (let i = 0; i < sectionNavMap.length; i++) {
+            const item = sectionNavMap[i];
+            item.top = item.el.offsetTop;
+            item.bottom = item.top + item.el.offsetHeight;
+        }
+    }
+
+    function updateOnScroll() {
+        scrollTicking = false;
         const scrollTop = window.scrollY || document.documentElement.scrollTop;
-        const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-        const scrolledPercentage = (scrollTop / scrollHeight) * 100;
 
         if (scrollProgress) {
-            scrollProgress.style.width = `${scrolledPercentage}%`;
+            const progress = Math.min(1, Math.max(0, scrollTop / cachedMaxScroll));
+            scrollProgress.style.transform = `scaleX(${progress})`;
         }
 
-        // Back to top button visibility
         if (backToTopBtn) {
-            if (scrollTop > 400) {
-                backToTopBtn.classList.add('show');
-            } else {
-                backToTopBtn.classList.remove('show');
+            backToTopBtn.classList.toggle('show', scrollTop > 400);
+        }
+
+        const scrollPosition = scrollTop + 160;
+        for (let i = 0; i < sectionNavMap.length; i++) {
+            const item = sectionNavMap[i];
+            if (scrollPosition >= item.top && scrollPosition < item.bottom) {
+                if (item.navLink && item.navLink !== activeNavLink) {
+                    if (activeNavLink) activeNavLink.classList.remove('active');
+                    item.navLink.classList.add('active');
+                    activeNavLink = item.navLink;
+                }
+                break;
             }
         }
-    });
+    }
+
+    function onScroll() {
+        if (!scrollTicking) {
+            scrollTicking = true;
+            requestAnimationFrame(updateOnScroll);
+        }
+    }
 
     if (backToTopBtn) {
         backToTopBtn.addEventListener('click', () => {
@@ -82,31 +117,17 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // -------------------------------------------------------------
-    // 5. Active Navbar Link on Scroll (Scrollspy)
-    // -------------------------------------------------------------
-    const sections = document.querySelectorAll('section[id]');
-
-    function highlightActiveNavLink() {
-        const scrollPosition = window.scrollY + 160;
-
-        sections.forEach(section => {
-            const sectionTop = section.offsetTop;
-            const sectionHeight = section.offsetHeight;
-            const sectionId = section.getAttribute('id');
-            const correspondingNavLink = document.querySelector(`.nav-link[href="#${sectionId}"]`);
-
-            if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
-                navLinks.forEach(link => link.classList.remove('active'));
-                if (correspondingNavLink) {
-                    correspondingNavLink.classList.add('active');
-                }
-            }
-        });
-    }
-
-    window.addEventListener('scroll', highlightActiveNavLink);
-    highlightActiveNavLink();
+    measureLayout();
+    updateOnScroll();
+    window.addEventListener('load', () => {
+        measureLayout();
+        updateOnScroll();
+    }, { once: true });
+    window.addEventListener('resize', () => {
+        measureLayout();
+        onScroll();
+    }, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
 
     // -------------------------------------------------------------
     // 6. Interactive Typing Effect for Roles
@@ -250,12 +271,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         let width = window.innerWidth;
         let height = window.innerHeight;
-        let dpr = Math.min(window.devicePixelRatio || 1, 2);
+        let dpr = 1;
 
         function resizeCanvas() {
             width = window.innerWidth;
             height = window.innerHeight;
-            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            dpr = Math.min(window.devicePixelRatio || 1, 1.25);
             canvas.width = Math.floor(width * dpr);
             canvas.height = Math.floor(height * dpr);
             canvas.style.width = `${width}px`;
@@ -266,9 +287,11 @@ document.addEventListener('DOMContentLoaded', () => {
         resizeCanvas();
 
         const isMobile = width < 768;
-        const particleCount = isMobile ? 28 : 64;
-        const maxDistance = isMobile ? 95 : 145;
-        const mouseRadius = isMobile ? 105 : 175;
+        const particleCount = isMobile ? 18 : 34;
+        const maxDistance = isMobile ? 95 : 140;
+        const maxDistanceSq = maxDistance * maxDistance;
+        const mouseRadius = isMobile ? 105 : 165;
+        const mouseRadiusSq = mouseRadius * mouseRadius;
 
         const palette = [
             { rgb: '30, 58, 138', halo: true },     // Dark Navy #1E3A8A
@@ -294,46 +317,43 @@ document.addEventListener('DOMContentLoaded', () => {
             reset(initial = false) {
                 this.x = Math.random() * width;
                 this.y = initial ? Math.random() * height : height + 16;
-                this.depth = Math.random() * 0.7 + 0.45; // Parallax depth factor
+                this.depth = Math.random() * 0.7 + 0.45;
                 this.baseRadius = (Math.random() * 1.9 + 1.1) * this.depth;
-                this.vx = (Math.random() - 0.5) * 0.35 * this.depth;
-                this.vy = (-Math.random() * 0.38 - 0.14) * this.depth;
+                this.vx = (Math.random() - 0.5) * 0.32 * this.depth;
+                this.vy = (-Math.random() * 0.34 - 0.12) * this.depth;
                 this.pushVx = 0;
                 this.pushVy = 0;
                 this.phase = Math.random() * Math.PI * 2;
                 this.pulseSpeed = Math.random() * 0.0018 + 0.001;
-                this.swayAmp = Math.random() * 0.22 + 0.06;
-                this.baseAlpha = (Math.random() * 0.32 + 0.22) * this.depth;
+                this.swayAmp = Math.random() * 0.2 + 0.05;
+                this.baseAlpha = (Math.random() * 0.3 + 0.22) * this.depth;
 
                 const tone = palette[Math.floor(Math.random() * palette.length)];
                 this.rgb = tone.rgb;
-                this.hasHalo = tone.halo && this.depth > 0.75;
+                this.hasHalo = tone.halo && this.depth > 0.78;
             }
 
             update(time, dtScale) {
-                // Smooth organic sway + upward drift
                 const sway = Math.sin(time * 0.0008 + this.phase) * this.swayAmp;
                 this.x += (this.vx + sway + this.pushVx) * dtScale;
                 this.y += (this.vy + this.pushVy) * dtScale;
 
-                // Dampen cursor impulse smoothly
                 this.pushVx *= 0.92;
                 this.pushVy *= 0.92;
 
-                // Smooth mouse repulsion with gentle spring feel
                 if (mouse.isActive) {
                     const dx = mouse.smoothX - this.x;
                     const dy = mouse.smoothY - this.y;
-                    const dist = Math.hypot(dx, dy);
+                    const distSq = dx * dx + dy * dy;
 
-                    if (dist > 1 && dist < mouseRadius) {
-                        const strength = (1 - dist / mouseRadius) * 0.32 * this.depth;
+                    if (distSq > 1 && distSq < mouseRadiusSq) {
+                        const dist = Math.sqrt(distSq);
+                        const strength = (1 - dist / mouseRadius) * 0.3 * this.depth;
                         this.pushVx -= (dx / dist) * strength;
                         this.pushVy -= (dy / dist) * strength;
                     }
                 }
 
-                // Wrap / reset smoothly at viewport edges
                 if (this.y < -18) this.reset(false);
                 if (this.x < -18) this.x = width + 18;
                 if (this.x > width + 18) this.x = -18;
@@ -341,17 +361,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
             draw(time) {
                 const pulse = 0.5 + 0.5 * Math.sin(time * this.pulseSpeed + this.phase);
-                const radius = this.baseRadius * (0.88 + pulse * 0.32);
-                const alpha = Math.min(0.8, this.baseAlpha * (0.72 + pulse * 0.45));
+                const radius = this.baseRadius * (0.88 + pulse * 0.3);
+                const alpha = Math.min(0.78, this.baseAlpha * (0.72 + pulse * 0.42));
 
                 if (this.hasHalo) {
-                    const haloRadius = radius * 3.8;
-                    const grad = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, haloRadius);
-                    grad.addColorStop(0, `rgba(${this.rgb}, ${alpha * 0.38})`);
-                    grad.addColorStop(1, `rgba(${this.rgb}, 0)`);
                     ctx.beginPath();
-                    ctx.arc(this.x, this.y, haloRadius, 0, Math.PI * 2);
-                    ctx.fillStyle = grad;
+                    ctx.arc(this.x, this.y, radius * 2.8, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(${this.rgb}, ${alpha * 0.14})`;
                     ctx.fill();
                 }
 
@@ -366,7 +382,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         function drawCursorAura() {
             if (!mouse.isActive) return;
-            const auraRadius = isMobile ? 140 : 230;
+            const auraRadius = isMobile ? 130 : 210;
             const aura = ctx.createRadialGradient(
                 mouse.smoothX,
                 mouse.smoothY,
@@ -375,8 +391,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 mouse.smoothY,
                 auraRadius
             );
-            aura.addColorStop(0, 'rgba(251, 146, 60, 0.12)');
-            aura.addColorStop(0.45, 'rgba(30, 58, 138, 0.05)');
+            aura.addColorStop(0, 'rgba(251, 146, 60, 0.11)');
+            aura.addColorStop(0.5, 'rgba(30, 58, 138, 0.04)');
             aura.addColorStop(1, 'rgba(30, 58, 138, 0)');
             ctx.beginPath();
             ctx.arc(mouse.smoothX, mouse.smoothY, auraRadius, 0, Math.PI * 2);
@@ -385,38 +401,36 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         function drawLines() {
+            ctx.lineWidth = 0.75;
             for (let i = 0; i < particles.length; i++) {
                 const p1 = particles[i];
                 for (let j = i + 1; j < particles.length; j++) {
                     const p2 = particles[j];
                     const dx = p1.x - p2.x;
                     const dy = p1.y - p2.y;
-                    const dist = Math.hypot(dx, dy);
+                    const distSq = dx * dx + dy * dy;
 
-                    if (dist < maxDistance) {
-                        const factor = 1 - dist / maxDistance;
+                    if (distSq < maxDistanceSq) {
+                        const factor = 1 - Math.sqrt(distSq) / maxDistance;
                         const lineAlpha = factor * factor * 0.22;
                         ctx.beginPath();
                         ctx.moveTo(p1.x, p1.y);
                         ctx.lineTo(p2.x, p2.y);
                         ctx.strokeStyle = `rgba(30, 58, 138, ${lineAlpha})`;
-                        ctx.lineWidth = 0.65 + factor * 0.45;
                         ctx.stroke();
                     }
                 }
 
-                // Connect nearby particles smoothly to pointer
                 if (mouse.isActive) {
                     const mdx = p1.x - mouse.smoothX;
                     const mdy = p1.y - mouse.smoothY;
-                    const mdist = Math.hypot(mdx, mdy);
-                    if (mdist < mouseRadius) {
-                        const mFactor = 1 - mdist / mouseRadius;
+                    const mdistSq = mdx * mdx + mdy * mdy;
+                    if (mdistSq < mouseRadiusSq) {
+                        const mFactor = 1 - Math.sqrt(mdistSq) / mouseRadius;
                         ctx.beginPath();
                         ctx.moveTo(p1.x, p1.y);
                         ctx.lineTo(mouse.smoothX, mouse.smoothY);
                         ctx.strokeStyle = `rgba(251, 146, 60, ${mFactor * 0.28})`;
-                        ctx.lineWidth = 0.9;
                         ctx.stroke();
                     }
                 }
@@ -427,13 +441,18 @@ document.addEventListener('DOMContentLoaded', () => {
         let lastTime = performance.now();
 
         function renderFrame(now) {
-            const dt = Math.min(now - lastTime, 40);
+            if (!prefersReducedMotion && now - lastTime < 28) {
+                animationFrameId = requestAnimationFrame(renderFrame);
+                return;
+            }
+            const dt = Math.min(now - lastTime, 48);
             lastTime = now;
             const dtScale = dt / 16.67;
 
-            // Smooth pointer easing
-            mouse.smoothX += (mouse.x - mouse.smoothX) * Math.min(0.14 * dtScale, 1);
-            mouse.smoothY += (mouse.y - mouse.smoothY) * Math.min(0.14 * dtScale, 1);
+            if (mouse.isActive) {
+                mouse.smoothX += (mouse.x - mouse.smoothX) * Math.min(0.14 * dtScale, 1);
+                mouse.smoothY += (mouse.y - mouse.smoothY) * Math.min(0.14 * dtScale, 1);
+            }
 
             ctx.clearRect(0, 0, width, height);
             drawCursorAura();
@@ -533,21 +552,34 @@ document.addEventListener('DOMContentLoaded', () => {
                         card.style.display = 'none';
                     }
                 });
+                requestAnimationFrame(() => {
+                    measureLayout();
+                    updateOnScroll();
+                });
             });
         });
     }
 
     // -------------------------------------------------------------
-    // 12. Interactive Card Mouse Spotlight & Tilt Feedback
+    // 12. Interactive Card Mouse Spotlight & Tilt Feedback (rAF-throttled)
     // -------------------------------------------------------------
     projectCards.forEach(card => {
+        let spotlightTicking = false;
+        let pendingX = 0;
+        let pendingY = 0;
         card.addEventListener('mousemove', (e) => {
-            const rect = card.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-            card.style.setProperty('--mouse-x', `${x}px`);
-            card.style.setProperty('--mouse-y', `${y}px`);
-        });
+            pendingX = e.clientX;
+            pendingY = e.clientY;
+            if (!spotlightTicking) {
+                spotlightTicking = true;
+                requestAnimationFrame(() => {
+                    const rect = card.getBoundingClientRect();
+                    card.style.setProperty('--mouse-x', `${pendingX - rect.left}px`);
+                    card.style.setProperty('--mouse-y', `${pendingY - rect.top}px`);
+                    spotlightTicking = false;
+                });
+            }
+        }, { passive: true });
     });
 
     // -------------------------------------------------------------
