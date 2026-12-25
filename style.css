@@ -2087,6 +2087,39 @@ a.mockup-url:hover .url-ext-icon {
     font-size: 1.25rem;
 }
 
+.cert-icon-visual.featured-icon-visual {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 200px;
+    margin-bottom: 0;
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, #FFF7ED 0%, #FEEEDD 100%);
+    border: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cert-icon-visual.featured-icon-visual > i {
+    width: 76px;
+    height: 76px;
+    border-radius: 20px;
+    background: #FFFFFF;
+    border: 1px solid var(--accent-border);
+    color: var(--primary);
+    font-size: 2.2rem;
+    box-shadow: var(--shadow-card);
+}
+
+.cert-icon-visual.featured-icon-visual .cert-ribbon-tag i {
+    width: auto;
+    height: auto;
+    display: inline-block;
+    border-radius: 0;
+    font-size: 0.72rem;
+}
+
 .clash-icon i {
     background: var(--accent-subtle);
     color: var(--accent);
@@ -3238,6 +3271,35 @@ a.mockup-url:hover .url-ext-icon {
     transform: translateY(-1px);
 }
 
+.footer-shayari {
+    font-size: 0.78rem;
+    font-weight: 500;
+    font-style: italic;
+    color: var(--primary);
+    background: var(--accent-subtle);
+    border: 1px solid var(--border-color);
+    padding: 0.24rem 0.75rem;
+    border-radius: var(--radius-full);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    line-height: 1.4;
+    letter-spacing: 0.1px;
+    transition: all 0.25s ease;
+}
+
+.footer-shayari i {
+    color: var(--primary);
+    font-size: 0.72rem;
+    flex-shrink: 0;
+}
+
+.footer-shayari:hover {
+    border-color: var(--primary);
+    background: #FFFFFF;
+    transform: translateY(-1px);
+}
+
 /* --------------------------------------------------------------------------
    Floating Back To Top & Toast
    -------------------------------------------------------------------------- */
@@ -3479,6 +3541,12 @@ a.mockup-url:hover .url-ext-icon {
         justify-content: center;
     }
 
+    .footer-shayari {
+        border-radius: var(--radius-md);
+        text-align: center;
+        padding: 0.35rem 0.85rem;
+    }
+
     /* Certificates Responsive */
     .certificates-grid {
         grid-template-columns: 1fr;
@@ -3492,6 +3560,10 @@ a.mockup-url:hover .url-ext-icon {
 
     .cert-img-wrapper {
         min-height: 220px;
+    }
+
+    .cert-icon-visual.featured-icon-visual {
+        min-height: 150px;
     }
 }
 

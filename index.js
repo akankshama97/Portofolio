@@ -223,31 +223,70 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // -------------------------------------------------------------
-    // 9. Direct Contact Form Submission (Mailto Integration)
+    // 9. Direct Contact Form Submission (FormSubmit AJAX + Mailto Fallback)
     // -------------------------------------------------------------
     const contactForm = document.getElementById('contact-form');
     if (contactForm) {
-        contactForm.addEventListener('submit', (e) => {
+        const submitBtn = contactForm.querySelector('button[type="submit"]');
+        const defaultBtnHTML = submitBtn ? submitBtn.innerHTML : '';
+
+        contactForm.addEventListener('submit', async (e) => {
             e.preventDefault();
 
             const name = document.getElementById('name').value.trim();
             const email = document.getElementById('email').value.trim();
             const subject = document.getElementById('subject').value.trim();
             const message = document.getElementById('message').value.trim();
+            const honey = contactForm.querySelector('input[name="_honey"]')?.value || '';
+
+            if (honey) return; // Ignore bot submissions
 
             if (!name || !email || !message) {
                 showToast("Please fill in all required fields.", true);
                 return;
             }
 
-            // Construct mailto link
-            const mailtoSubject = encodeURIComponent(`[Portfolio Contact] ${subject} - from ${name}`);
-            const mailtoBody = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`);
-            const mailtoLink = `mailto:akankshama97@gmail.com?subject=${mailtoSubject}&body=${mailtoBody}`;
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Sending...</span>';
+            }
 
-            window.location.href = mailtoLink;
-            showToast("Opening email client to send your message...");
-            contactForm.reset();
+            try {
+                const response = await fetch('https://formsubmit.co/ajax/akankshama97@gmail.com', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        name,
+                        email,
+                        _replyto: email,
+                        _subject: `[Portfolio Contact] ${subject} - from ${name}`,
+                        _template: 'table',
+                        _captcha: 'false',
+                        message
+                    })
+                });
+
+                const result = await response.json().catch(() => ({}));
+                if (response.ok && (result.success === true || result.success === 'true')) {
+                    showToast("Message sent successfully! I'll reply soon.");
+                    contactForm.reset();
+                } else {
+                    throw new Error(result.message || 'Submission failed');
+                }
+            } catch (err) {
+                const mailtoSubject = encodeURIComponent(`[Portfolio Contact] ${subject} - from ${name}`);
+                const mailtoBody = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`);
+                window.location.href = `mailto:akankshama97@gmail.com?subject=${mailtoSubject}&body=${mailtoBody}`;
+                showToast("Opening email client to send your message...", true);
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = defaultBtnHTML;
+                }
+            }
         });
     }
 

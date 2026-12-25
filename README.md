@@ -20,7 +20,7 @@ A modern, high-performance, and responsive portfolio website designed for tech r
      - Class 12th (75%) - S.G.S.I.C. Samodhpur, Jaunpur, Uttar Pradesh (Government School).
      - Class 10th (87% Distinction) - S.G.S.I.C. Samodhpur, Jaunpur, Uttar Pradesh (Government School).
    - **Languages Known Sub-Section**: Hindi, English, Awadhi, Bhojpuri with proficiency meters.
-   - **Leadership & Hackathons**: Core member at Voyager Coding Club; hackathons organized with team as a Tech Team Member, and participated as a Team Leader.
+   - **Hackathons & Club**: Tech Team Member at Voyager Coding Club — organized 2 national-level hackathons with the team: Build 4.0 With Bharat (in association with Codeverse) and 13th Protocol — An AI Hackathon (in association with HackIndia).
    - **Current Location**: Knowledge Park 3, Greater Noida, Uttar Pradesh.
    - **Featured Projects**:
      1. [StageUp](https://stage-up-drab.vercel.app/) — [Code](https://github.com/akankshama97/stage_up) (Flagship Creator Network & UPI Escrow)
@@ -58,5 +58,5 @@ akankshaportfolio/
 **Akanksha Maurya**
 * **GitHub**: [akankshama97](https://github.com/akankshama97)
 * **LinkedIn**: [Akanksha Maurya](https://www.linkedin.com/in/akanksha-maurya-112553385/)
-* **LeetCode**: [mauryaji97](https://leetcode.com/u/mauryaji97)
+* **LeetCode**: [mauryaj97](https://leetcode.com/u/mauryaj97)
 * **Email**: akankshama97@gmail.com
